@@ -1,3 +1,4 @@
+
 package org.example;
 
 import org.junit.jupiter.api.Test;
@@ -5,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -16,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 class EmployeeSecurityTest {
 
     @Autowired
@@ -50,6 +53,7 @@ class EmployeeSecurityTest {
                         .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isNotFound());
     }
+
     // TEST 4: USER cannot update employees
     @Test
     void userCannotUpdateEmployees() throws Exception {
@@ -67,6 +71,7 @@ class EmployeeSecurityTest {
                             """))
                 .andExpect(status().isForbidden());
     }
+
     // TEST 5: ADMIN can update employees
     @Test
     void adminCanUpdateEmployees() throws Exception {

@@ -1,41 +1,37 @@
 
 package org.example.config;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.example.entity.AppUser;
+import org.example.repository.AppUserRepository;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
 @Configuration
 public class UserConfig {
 
-    @Value("${app.security.admin-password}")
-    private String adminPassword;
-
-    @Value("${app.security.user-password}")
-    private String userPassword;
-
     @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
+    public UserDetailsService userDetailsService(
+            AppUserRepository appUserRepository) {
 
-        UserDetails admin = User.builder()
-                .username("admin")
-                .password(passwordEncoder.encode(adminPassword))
-                .roles("ADMIN")
-                .build();
+        return username -> {
 
-        UserDetails regularUser = User.builder()
-                .username("user")
-                .password(passwordEncoder.encode(userPassword))
-                .roles("USER")
-                .build();
+            AppUser appUser = appUserRepository.findByUsername(username)
+                    .orElseThrow(() ->
+                            new UsernameNotFoundException("User not found"));
 
-        return new InMemoryUserDetailsManager(admin, regularUser);
+            return User.builder()
+                    .username(appUser.getUsername())
+                    .password(appUser.getPassword())
+                    .roles(appUser.getRole())
+                    .build();
+        };
     }
 
     @Bean
